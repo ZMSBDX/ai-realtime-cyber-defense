@@ -26,6 +26,22 @@ Incoming traffic is preprocessed into flow-level features, scored by the trained
 
 All three configurations perform almost identically (98.18% / 98.23% / 98.21% overall accuracy), so the **13-feature model** was selected as the final, deployed configuration for its lower complexity and faster real-time inference, with no meaningful accuracy cost.
 
+## Feature selection methodology comparison
+
+Five different feature-selection methods (XGBoost, mRMR, Mutual Information, ExtraTrees, Pearson) were evaluated within the EAFS pipeline; the table below shows which method won for each attack type, along with per-attack Accuracy, F1-Score and False Alarm Rate (FAR):
+
+![EAFS method comparison by attack type](assets/eafs-method-comparison.png)
+
+General comparison of the five methods themselves — overall effectiveness, feature-selection tendency, and where each excels:
+
+![Feature selection methods comparison](assets/feature-selection-methods-comparison.png)
+
+## Additional experiment: SMOTE oversampling (not used in the final deployed model)
+
+As part of the thesis experimentation, SMOTE oversampling was also tested to address the class imbalance of the rare "Infiltration" attack, on two larger feature sets (18 and 24 features — see `notebooks/04_smote_experiment_18features.ipynb` and `notebooks/05_smote_experiment_24features.ipynb`). These achieved ~98.1% and ~98.09% overall accuracy respectively, but only modest gains on the Infiltration class itself (recall stayed around 0.18 despite oversampling), and the resulting models were far larger (2.9–3.9 GB) due to the synthetic samples generated.
+
+**This SMOTE-based approach is not what the final real-time system (`src/realtime_ids.py`) uses.** The deployed model instead uses a separate, fixed 13-feature set (see `notebooks/03_model_training.ipynb`) chosen specifically for robustness across different environments/hardware in live deployment, without SMOTE. Both paths are kept here for completeness and transparency about what was explored during the thesis work.
+
 ## Results
 
 ![Confusion matrix](assets/confusion-matrix.png)
